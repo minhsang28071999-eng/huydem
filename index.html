@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bé Học Đếm Phạm Vi 5 - Có Âm Thanh</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to bottom, #e0f7fa, #fff9c4);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 25px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 100%;
+            max-width: 500px;
+            border: 5px solid #ffb74d;
+        }
+
+        h1 {
+            color: #ff6f00;
+            font-size: 24px;
+            margin-top: 0;
+        }
+
+        .display-area {
+            background-color: #f1f8e9;
+            border: 3px dashed #81c784;
+            border-radius: 20px;
+            height: 160px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+            padding: 10px;
+        }
+
+        .apple {
+            font-size: 55px;
+            animation: bounce 0.6s ease infinite alternate;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: inline-block;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-8px); }
+        }
+
+        .message {
+            font-size: 20px;
+            font-weight: bold;
+            height: 30px;
+            color: #37474f;
+            margin-bottom: 15px;
+        }
+
+        .options-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-number {
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            width: 65px;
+            height: 65px;
+            cursor: pointer;
+            transition: all 0.1s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-number:active {
+            transform: translateY(3px);
+        }
+
+        .btn-number:nth-child(1) { background-color: #ff5722; box-shadow: 0 5px #e64a19; }
+        .btn-number:nth-child(1):active { box-shadow: 0 2px #e64a19; }
+        
+        .btn-number:nth-child(2) { background-color: #4caf50; box-shadow: 0 5px #388e3c; }
+        .btn-number:nth-child(2):active { box-shadow: 0 2px #388e3c; }
+
+        .btn-number:nth-child(3) { background-color: #ffeb3b; color: #5d4037; box-shadow: 0 5px #fbc02d; }
+        .btn-number:nth-child(3):active { box-shadow: 0 2px #fbc02d; }
+
+        .btn-number:nth-child(4) { background-color: #9c27b0; box-shadow: 0 5px #7b1fa2; }
+        .btn-number:nth-child(4):active { box-shadow: 0 2px #7b1fa2; }
+
+        .btn-number:nth-child(5) { background-color: #00bcd4; box-shadow: 0 5px #0097a7; }
+        .btn-number:nth-child(5):active { box-shadow: 0 2px #0097a7; }
+
+        .btn-next {
+            margin-top: 20px;
+            background-color: #ff9800;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            display: none;
+            box-shadow: 0 4px #e65100;
+        }
+        
+        .btn-next:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px #e65100;
+        }
+
+        /* Nút bật loa lúc đầu câu hỏi phòng khi bé muốn nghe lại */
+        .btn-speak {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>Bé đếm quả táo nhé! <button class="btn-speak" onclick="speakText('Bé đếm xem có mấy quả táo?')">🔊</button></h1>
+        
+        <div class="display-area" id="displayArea"></div>
+        <div class="message" id="message">Bấm vào các quả táo để đếm nhé!</div>
+        
+        <div class="options-container">
+            <button class="btn-number" onclick="checkAnswer(1)">1</button>
+            <button class="btn-number" onclick="checkAnswer(2)">2</button>
+            <button class="btn-number" onclick="checkAnswer(3)">3</button>
+            <button class="btn-number" onclick="checkAnswer(4)">4</button>
+            <button class="btn-number" onclick="checkAnswer(5)">5</button>
+        </div>
+
+        <button class="btn-next" id="btnNext" onclick="nextQuestion()">Đổi câu hỏi khác ➔</button>
+    </div>
+
+    <script>
+        let currentCount = 0;
+
+        // Hàm giúp phát âm thanh đọc tiếng Việt
+        function speakText(text) {
+            // Xóa các câu đang đọc dở để tránh đè âm thanh
+            window.speechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'vi-VN'; // Cài đặt đọc giọng tiếng Việt
+            utterance.rate = 0.9;     // Tốc độ đọc vừa phải cho bé nghe
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function generateQuestion() {
+            const displayArea = document.getElementById('displayArea');
+            const message = document.getElementById('message');
+            const btnNext = document.getElementById('btnNext');
+            
+            displayArea.innerHTML = '';
+            message.innerText = "Bấm vào các quả táo để đếm nhé!";
+            message.style.color = "#37474f";
+            btnNext.style.display = 'none';
+            
+            currentCount = Math.floor(Math.random() * 5) + 1;
+            
+            // Đọc câu hỏi khi màn chơi mới hiện ra
+            speakText("Bé đếm xem có mấy quả táo?");
+            
+            for (let i = 0; i < currentCount; i++) {
+                const apple = document.createElement('span');
+                apple.className = 'apple';
+                apple.innerText = '🍎';
+                
+                // Khi bé bấm vào từng quả táo, hệ thống sẽ đọc số thứ tự (1, 2, 3..)
+                apple.onclick = function() {
+                    apple.style.transform = "scale(1.3)";
+                    setTimeout(() => { apple.style.transform = "none"; }, 200);
+                    speakText((i + 1).toString()); // Đọc: Một, Hai, Ba...
+                };
+                
+                displayArea.appendChild(apple);
+            }
+        }
+
+        function checkAnswer(chosenNumber) {
+            const message = document.getElementById('message');
+            const btnNext = document.getElementById('btnNext');
+
+            if (chosenNumber === currentCount) {
+                message.innerText = "🎉 Bé giỏi quá! Chính xác rồi! ✨";
+                message.style.color = "#4caf50";
+                btnNext.style.display = 'inline-block';
+                
+                // Đọc lời khen bằng tiếng Việt
+                speakText("Bé giỏi quá! Chính xác rồi!");
+                
+                const apples = document.querySelectorAll('.apple');
+                apples.forEach(apple => {
+                    apple.style.animation = "bounce 0.2s ease infinite alternate";
+                });
+            } else {
+                message.innerText = "😢 Chưa đúng rồi, bé đếm lại xem!";
+                message.style.color = "#f44336";
+                // Đọc lời nhắc nhở
+                speakText("Chưa đúng rồi, bé đếm lại thử xem!");
+            }
+        }
+
+        function nextQuestion() {
+            generateQuestion();
+        }
+
+        // Trên một số điện thoại, âm thanh không tự phát ở lần đầu tiên nếu bé chưa chạm vào màn hình (bảo mật của trình duyệt)
+        // Vì vậy câu hỏi đầu tiên sẽ phát ngay khi bé tương tác hoặc bấm nút loa.
+        window.onload = generateQuestion;
+    </script>
+</body>
+</html>
